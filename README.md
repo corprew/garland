@@ -11,6 +11,7 @@ Holiday lights that hang under your Mac's menu bar. Menu-bar-only app (no Dock i
 make run        # build and launch from ./build
 make install    # build, copy to /Applications, launch (needed for "Open at Login")
 make uninstall
+make icon       # regenerate Support/AppIcon.icns from scripts/icon/main.swift
 ```
 
 
