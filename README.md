@@ -1,3 +1,5 @@
+<img src="Support/AppIcon-1024.png" width="128" height="128" alt="Garland app icon: three glowing holiday bulbs on a night-sky tile">
+
 # Garland
 
 Holiday lights that hang under your Mac's menu bar. Menu-bar-only app (no Dock icon), macOS 15+.
