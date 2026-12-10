@@ -7,18 +7,31 @@ Holiday lights that hang under your Mac's menu bar. Menu-bar-only app (no Dock i
 <img width="475" height="89" alt="image" src="https://github.com/user-attachments/assets/64c17a44-9c5e-44f2-9ce5-578035c7faa8" />
 
 
-## Build and install
+## Download
+
+1. Download **Garland-1.0.zip** from the [latest release](https://github.com/corprew/garland/releases/latest) and unzip it.
+2. Drag **Garland.app** into your **Applications** folder.
+3. Open it. Garland isn't signed with an Apple Developer ID yet, so macOS will block it the first time. To allow it:
+   1. Click **Done** in the "Garland Not Opened" dialog.
+   2. Open **System Settings › Privacy & Security** and scroll down to **Security**.
+   3. Next to "Garland was blocked…", click **Open Anyway** and confirm with your password or Touch ID.
+   4. Click **Open** in the dialog that appears. macOS remembers this, so you only do it once.
+
+   Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/Garland.app`
+
+Look for the ✨ icon in your menu bar. Runs on Apple silicon and Intel Macs with macOS 15 or later.
+
+## Build from source
 
 ```sh
 make run        # build and launch from ./build
 make install    # build, copy to /Applications, launch (needed for "Open at Login")
 make uninstall
 make icon       # regenerate Support/AppIcon.icns from scripts/icon/main.swift
+make release    # universal build, zipped into build/Garland-<version>.zip
 ```
 
-
-
-Requires the Xcode command-line toolchain. The app is ad-hoc signed for this Mac only.
+Requires the Xcode command-line toolchain. Local builds are ad-hoc signed.
 
 ## Settings (the ✨ menu bar icon)
 

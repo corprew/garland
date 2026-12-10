@@ -1,4 +1,4 @@
-.PHONY: build install run uninstall clean icon
+.PHONY: build install run uninstall clean icon release
 
 build:
 	./scripts/build-app.sh
@@ -22,3 +22,6 @@ clean:
 
 icon:
 	./scripts/make-icon.sh
+
+release:
+	./scripts/release.sh
