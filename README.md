@@ -2,6 +2,9 @@
 
 Holiday lights that hang under your Mac's menu bar. Menu-bar-only app (no Dock icon), macOS 15+.
 
+<img width="475" height="89" alt="image" src="https://github.com/user-attachments/assets/64c17a44-9c5e-44f2-9ce5-578035c7faa8" />
+
+
 ## Build and install
 
 ```sh
@@ -9,6 +12,8 @@ make run        # build and launch from ./build
 make install    # build, copy to /Applications, launch (needed for "Open at Login")
 make uninstall
 ```
+
+
 
 Requires the Xcode command-line toolchain. The app is ad-hoc signed for this Mac only.
 
@@ -52,9 +57,3 @@ To check it yourself, open Activity Monitor and watch both **Garland** and **Win
 | `Sources/Garland/PowerMonitor.swift` | Sleep, lock, Low Power Mode, thermal, battery, Reduce Motion |
 | `Sources/Garland/AppDelegate.swift` | Menu bar menu and wiring |
 | `Sources/Garland/Settings.swift` | Preferences and palettes |
-
-## Possible additions
-
-- Lights around the Dock. Locating the Dock's tiles needs the Accessibility permission.
-- Snow, via `CAEmitterLayer`, with the same pause rules.
-- An app icon, and Developer ID signing for sharing.
