@@ -119,6 +119,16 @@ final class Settings {
         set { store(newValue.rawValue, "layering") }
     }
 
+    var snow: Bool {
+        get { defaults.bool(forKey: "snow") }
+        set { store(newValue, "snow") }
+    }
+
+    var snowAmount: SnowAmount {
+        get { SnowAmount(rawValue: defaults.string(forKey: "snowAmount") ?? "") ?? .light }
+        set { store(newValue.rawValue, "snowAmount") }
+    }
+
     var pauseOnBattery: Bool {
         get { defaults.bool(forKey: "pauseOnBattery") }
         set { store(newValue, "pauseOnBattery") }

@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = Settings.shared
     private let power = PowerMonitor()
     private let lights = LightsController()
+    private let snow = SnowController()
     private var statusItem: NSStatusItem!
     private var pendingRefresh: DispatchWorkItem?
 
@@ -44,8 +45,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                                  effect: calm ? .steady : settings.effect,
                                  size: settings.bulbSize,
                                  layering: settings.layering)
+        // Snow first, so the lights end up in front of it. Snow is hidden, not frozen,
+        // whenever the lights are held steady.
+        snow.update(config: settings.snow ? SnowConfig(amount: settings.snowAmount, layering: settings.layering) : nil,
+                    visible: visible && !calm)
         lights.update(enabled: settings.enabled, visible: visible, config: config)
-        statusItem.button?.appearsDisabled = !settings.enabled
+        statusItem.button?.appearsDisabled = !settings.enabled && !settings.snow
     }
 
     // MARK: - Menu
@@ -66,7 +71,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                              action: #selector(pickEffect(_:))))
         menu.addItem(choices("Bulb Size", BulbSize.allCases, current: settings.bulbSize, title: \.title,
                              action: #selector(pickSize(_:))))
-        menu.addItem(choices("Show Lights", Layering.allCases, current: settings.layering, title: \.title,
+        menu.addItem(.separator())
+        menu.addItem(item("Snow", #selector(toggleSnow), on: settings.snow))
+        menu.addItem(choices("Snowfall", SnowAmount.allCases, current: settings.snowAmount, title: \.title,
+                             action: #selector(pickSnowAmount(_:))))
+        menu.addItem(.separator())
+        menu.addItem(choices("Show Lights & Snow", Layering.allCases, current: settings.layering, title: \.title,
                              action: #selector(pickLayering(_:))))
         menu.addItem(.separator())
         menu.addItem(item("Pause on Battery Power", #selector(toggleBattery), on: settings.pauseOnBattery))
@@ -77,11 +87,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func statusNote() -> String? {
-        guard settings.enabled else { return nil }
+        guard settings.enabled || settings.snow else { return nil }
         if settings.pauseOnBattery && power.onBattery { return "Paused while on battery" }
-        if power.lowPowerMode { return "Low Power Mode: lights held steady" }
-        if power.runningHot { return "Mac is warm: lights held steady" }
-        if power.reduceMotion { return "Reduce Motion: lights held steady" }
+        if power.lowPowerMode { return "Low Power Mode: animation paused" }
+        if power.runningHot { return "Mac is warm: animation paused" }
+        if power.reduceMotion { return "Reduce Motion: animation paused" }
         return nil
     }
 
@@ -115,6 +125,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleEnabled() { settings.enabled.toggle() }
     @objc private func toggleBattery() { settings.pauseOnBattery.toggle() }
+    @objc private func toggleSnow() { settings.snow.toggle() }
+    @objc private func pickSnowAmount(_ s: NSMenuItem) { if let v: SnowAmount = value(s) { settings.snowAmount = v } }
     @objc private func pickPalette(_ s: NSMenuItem) { if let v: Palette = value(s) { settings.palette = v } }
     @objc private func pickEffect(_ s: NSMenuItem) { if let v: Effect = value(s) { settings.effect = v } }
     @objc private func pickSize(_ s: NSMenuItem) { if let v: BulbSize = value(s) { settings.bulbSize = v } }

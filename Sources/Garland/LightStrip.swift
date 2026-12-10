@@ -210,6 +210,7 @@ final class LightStrip {
         a.keyTimes = times.map { NSNumber(value: $0) }
         a.duration = Double(ticks) * tick
         a.timeOffset = Double(offset) * tick
+        a.beginTime = AnimationClock.epoch  // shared grid with the snow
         a.repeatCount = .infinity
         a.isRemovedOnCompletion = false
         a.preferredFrameRateRange = CAFrameRateRange(minimum: 4, maximum: Float(tickHz),
@@ -254,4 +255,11 @@ final class LightsController {
         strips = []
         builtFor = nil
     }
+}
+
+/// One time origin for every stepped animation in the app, so the lights' and
+/// the snow's ticks land on the same frames instead of interleaving.
+@MainActor
+enum AnimationClock {
+    static let epoch: CFTimeInterval = CACurrentMediaTime().rounded(.down)
 }

@@ -39,14 +39,15 @@ Requires the Xcode command-line toolchain. Local builds are ad-hoc signed.
 - **Colors:** Classic, Warm White, Cool White, Red & Green, Blue & White, Rainbow
 - **Effect:** Twinkle, Chase, Slow Fade, Steady
 - **Bulb Size:** Small, Medium, Large
-- **Show Lights:** Above Windows, or On Desktop Only (behind app windows)
+- **Snow** on or off, and **Snowfall:** Light, Moderate, Heavy
+- **Show Lights & Snow:** Above Windows, or On Desktop Only (behind app windows)
 - **Pause on Battery Power**
 - **Open at Login**
 
 ## How it stays light on your Mac
 
 - **No per-frame work in the app.** Each bulb is a `CALayer` that shows a pre-drawn bitmap with the glow baked in. Animations are `CAKeyframeAnimation`s on `opacity` that Core Animation's render server runs on its own, so the Garland process sits at 0% CPU.
-- **A 12 Hz shared clock.** Every effect is a discrete, stepped animation on one 12 Hz grid. Smooth, out-of-phase fades made WindowServer recomposite at full display rate, about 13% of a core on an M5 Pro with a 6K display. Stepped animations need a frame only on each tick:
+- **A shared clock.** Every effect is a discrete, stepped animation on one clock: 12 Hz for the lights and 24 Hz for snow, aligned so their ticks fall on the same frames. Smooth, out-of-phase fades made WindowServer recomposite at full display rate, about 13% of a core on an M5 Pro with a 6K display. Stepped animations need a frame only on each tick:
 
   | Effect | WindowServer change vs. app off |
   |---|---|
@@ -54,11 +55,14 @@ Requires the Xcode command-line toolchain. Local builds are ad-hoc signed.
   | Chase | within noise |
   | Slow Fade | within noise |
   | Twinkle | about +4–5% of one core |
+  | Snow, any amount (24 Hz) | about +5% of one core |
 
-- **Small windows.** One thin click-through strip per menu bar, never a full-screen overlay.
+  Snow uses one small layer per flake, each stepping down the screen at 24 Hz with a gentle sway. I tried the built-in particle emitter (`CAEmitterLayer`) first. It has no frame-rate control, and redrawing a full-screen window at display rate cost about 15–20% of a core.
+
+- **Small windows.** The lights use one thin click-through strip per menu bar. Only snow, when you turn it on, uses a full-screen click-through window.
 - **No shadows, blurs, masks or filters.** Colors that are the same share one image.
 - **Hidden when no one can see it.** Hidden while displays sleep, the screen is locked, or you've switched to another user. Not shown in full-screen Spaces.
-- **Calms down when it should.** Holds the lights steady (no animation) in Low Power Mode, when the Mac reports serious thermal pressure, or with Reduce Motion on.
+- **Calms down when it should.** Holds the lights steady and pauses the snow in Low Power Mode, when the Mac reports serious thermal pressure, or with Reduce Motion on.
 - **Event-driven.** No polling timers. It reacts to system notifications for display changes, power and lock state.
 - **No permissions needed.** No Accessibility or Screen Recording access.
 
@@ -70,6 +74,7 @@ To check it yourself, open Activity Monitor and watch both **Garland** and **Win
 |---|---|
 | `Sources/Garland/LightStrip.swift` | Overlay panels, layer tree, animations |
 | `Sources/Garland/BulbSprite.swift` | Draws and caches the bulb bitmaps |
+| `Sources/Garland/Snow.swift` | Snow windows and falling flakes |
 | `Sources/Garland/PowerMonitor.swift` | Sleep, lock, Low Power Mode, thermal, battery, Reduce Motion |
 | `Sources/Garland/AppDelegate.swift` | Menu bar menu and wiring |
 | `Sources/Garland/Settings.swift` | Preferences and palettes |
