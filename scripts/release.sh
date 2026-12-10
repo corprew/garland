@@ -11,5 +11,5 @@ codesign --verify --strict build/Garland.app
 ZIP="build/Garland-$VERSION.zip"
 rm -f "$ZIP"
 ditto -c -k --sequesterRsrc --keepParent build/Garland.app "$ZIP"
-shasum -a 256 "$ZIP" | tee "$ZIP.sha256"
+(cd build && shasum -a 256 "$(basename "$ZIP")") | tee "$ZIP.sha256"
 echo "Release archive: $ZIP"
