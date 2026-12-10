@@ -57,3 +57,7 @@ To check it yourself, open Activity Monitor and watch both **Garland** and **Win
 | `Sources/Garland/PowerMonitor.swift` | Sleep, lock, Low Power Mode, thermal, battery, Reduce Motion |
 | `Sources/Garland/AppDelegate.swift` | Menu bar menu and wiring |
 | `Sources/Garland/Settings.swift` | Preferences and palettes |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
